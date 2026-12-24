@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0c1214" />
+    <link rel="manifest" href="/app.webmanifest" />
+    <link rel="icon" href="/icon.svg" />
+    <title>Homebase · Fleet</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0c1214;
+        --panel: #171f23;
+        --line: #303c41;
+        --text: #eef4f5;
+        --muted: #aebdc4;
+        --accent: #8ce2bb;
+      }
+      .light {
+        color-scheme: light;
+        --bg: #eff4f2;
+        --panel: white;
+        --line: #cfddda;
+        --text: #132526;
+        --muted: #4c6264;
+        --accent: #11634d;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 800px;
+        background: var(--bg);
+        color: var(--text);
+        font: 16px system-ui;
+        padding: 20px 16px 140px;
+      }
+      header,
+      nav,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      header {
+        font: 28px Georgia;
+      }
+      button,
+      input {
+        min-height: 46px;
+        border: 1px solid var(--line);
+        font: inherit;
+        font-size: 15px;
+        background: var(--panel);
+        color: inherit;
+        border-radius: 16px;
+        padding: 10px 14px;
+        cursor: pointer;
+      }
+      button:active {
+        transform: scale(0.95);
+      }
+      button[aria-current="true"] {
+        color: var(--accent);
+        background: var(--bg);
+      }
+      nav {
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 6px;
+        background: var(--panel);
+        box-shadow: 0 8px 40px #0003;
+      }
+      nav button {
+        border: none;
+      }
+      small,
+      p {
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      #ring {
+        width: 188px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        padding: 12px;
+        margin: 28px auto;
+        background: var(--line);
+      }
+      #ring div {
+        display: grid;
+        place-content: center;
+        text-align: center;
+        background: var(--bg);
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+      }
+      strong {
+        font: 42px Georgia;
+      }
+      article,
+      details,
+      form {
+        padding: 20px;
+        margin: 12px 0;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        overflow-wrap: anywhere;
+      }
+      summary {
+        list-style: none;
+        cursor: pointer;
+      }
+      summary .row {
+        min-height: 48px;
+      }
+      svg {
+        width: 100px;
+        height: 42px;
+      }
+      h2 {
+        font: 26px Georgia;
+      }
+      h3 {
+        font-size: 17px;
+        margin: 0;
+      }
+      .gauge {
+        height: 6px;
+        border-radius: 4px;
+        background: var(--line);
+        margin: 10px 0;
+      }
+      .gauge i {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+        border-radius: 4px;
+        transition: width 0.6s cubic-bezier(0.2, 1.3, 0.3, 1);
+      }
+      .row > section {
+        flex: 1;
+        font-size: 13px;
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 8px;
+        margin-top: 12px;
+      }
+      aside {
+        padding: 12px;
+        background: var(--bg);
+        border-radius: 16px;
+        cursor: grab;
+      }
+      aside b {
+        display: block;
+        margin-top: 8px;
+      }
+      #status {
+        text-align: center;
+        font: 13px monospace;
+        min-height: 18px;
+      }
+      input {
+        width: 100%;
+        margin: 8px 0;
+      }
+      button:hover {
+        border-color: var(--accent);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>Homebase <button id="theme">Theme</button></header>
+    <p id="status" role="status">Connecting…</p>
+    <form id="login" hidden>
+      <label
+        >Authenticator code<input
+          name="token"
+          autocomplete="one-time-code"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          required /></label
+      ><button>Sign in</button>
+    </form>
+    <main id="main"></main>
+    <nav>
+      <button>Fleet</button><button>Checks</button><button>Activity</button
+      ><button>Settings</button>
+    </nav>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
