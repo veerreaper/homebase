@@ -75,15 +75,44 @@ test("authenticated ingest, webhook alert, login, replay rejection and audit", a
     store = new Store(":memory:");
   const origin = "http://127.0.0.1:8788";
   let executed = 0;
+  let target = "web";
+  const real =
+    process.env.GITHUB_ACTIONS === "true" &&
+    process.env.ISOLATED_DOCKER_TEST === "1";
+  const { execFileSync } = await import("node:child_process");
+  const docker = (...args) =>
+    execFileSync("docker", args, { encoding: "utf8" }).trim();
+  if (real) {
+    target = docker(
+      "run",
+      "-d",
+      "--network",
+      "none",
+      "alpine:3.22.1",
+      "sleep",
+      "120",
+    );
+    t.after(() => docker("rm", "-f", target));
+  }
   const app = build(
     { MODE: "live", TOTP_SECRET: secret, WEBHOOK: webhook },
     {
       agents: { atlas: agent },
       disk: { threshold: 90, duration: 0 },
-      actions: { safe: { type: "restart", container: "web" } },
+      actions: { safe: { type: "restart", container: target } },
     },
     store,
-    async () => executed++,
+    async (spec) => {
+      if (real) {
+        const before = docker("inspect", "-f", "{{.State.StartedAt}}", target);
+        await action(spec);
+        assert.notEqual(
+          docker("inspect", "-f", "{{.State.StartedAt}}", target),
+          before,
+        );
+      }
+      executed++;
+    },
   );
   app.listen(0, "127.0.0.1");
   await once(app, "listening");

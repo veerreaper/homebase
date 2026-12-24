@@ -33,3 +33,5 @@ An action entry may specify type restart and a container name, type backup and a
 ## Resource measurement
 
 On an isolated Linux machine with port 8788 free, build the release agent and run `sh benchmarks/agent.sh`. It starts a local sink, runs for 31 seconds and reports process lifetime CPU percentage and a single RSS sample. Child processes and Docker are excluded.
+
+[Linux measurement](https://github.com/veerreaper/homebase/actions/runs/51543563869) on x86_64, rustc 1.100.1, reported 2,432 KiB RSS and 0.0% CPU to one decimal place. That sampling precision cannot establish zero CPU usage.

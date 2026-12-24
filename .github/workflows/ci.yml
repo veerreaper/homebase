@@ -15,6 +15,8 @@ jobs:
       - run: npm run lint
       - run: npm run check
       - run: npm test
+        env:
+          ISOLATED_DOCKER_TEST: "1"
       - run: npm run build
       - run: cargo test --release --locked --manifest-path agent/Cargo.toml
       - run: cargo clippy --release --locked --manifest-path agent/Cargo.toml -- -D warnings
@@ -22,3 +24,10 @@ jobs:
       - run: sh benchmarks/agent.sh
       - run: npx playwright install chromium --with-deps
       - run: node benchmarks/browser.js
+      - name: Measure demo with Lighthouse
+        run: |
+          node server.js &
+          server=$!
+          trap 'kill "$server"' EXIT
+          npx --yes lighthouse@13.9.1 http://127.0.0.1:8788/ --chrome-flags="--headless" --only-categories=performance,accessibility --quiet --output=json --output-path="$RUNNER_TEMP/homebase.json"
+          node -e "const c=require(process.env.RUNNER_TEMP+'/homebase.json').categories;console.log('homebase scores', c.performance.score,c.accessibility.score)"
